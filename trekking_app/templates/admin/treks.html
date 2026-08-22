@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Manage Treks{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Manage Treks</h3>
+    <a href="{{ url_for('admin.new_trek') }}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Add Trek</a>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+    <div class="col-md-6">
+        <input type="text" class="form-control" name="q" placeholder="Search by name or location" value="{{ q }}">
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-outline-success" type="submit">Search</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle bg-white">
+    <thead>
+        <tr>
+            <th>ID</th><th>Name</th><th>Location</th><th>Difficulty</th>
+            <th>Slots</th><th>Status</th><th>Assigned Staff</th><th>Dates</th><th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for trek in treks %}
+        <tr>
+            <td>{{ trek.id }}</td>
+            <td>{{ trek.name }}</td>
+            <td>{{ trek.location }}</td>
+            <td>{{ trek.difficulty }}</td>
+            <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
+            <td><span class="badge bg-secondary">{{ trek.status }}</span></td>
+            <td>{{ trek.staff.name if trek.staff else '—' }}</td>
+            <td><small>{{ trek.start_date }} to {{ trek.end_date }}</small></td>
+            <td>
+                <div class="btn-group btn-group-sm">
+                    <a href="{{ url_for('admin.edit_trek', trek_id=trek.id) }}" class="btn btn-outline-primary">Edit</a>
+                    <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#assignModal{{ trek.id }}">Assign</button>
+                    <form method="post" action="{{ url_for('admin.delete_trek', trek_id=trek.id) }}" onsubmit="return confirm('Delete this trek?');">
+                        <button type="submit" class="btn btn-outline-danger">Delete</button>
+                    </form>
+                </div>
+
+                <!-- Assign Staff Modal -->
+                <div class="modal fade" id="assignModal{{ trek.id }}" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form method="post" action="{{ url_for('admin.assign_staff', trek_id=trek.id) }}">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Assign Staff to {{ trek.name }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <select name="staff_id" class="form-select">
+                                        <option value="">-- Select approved staff --</option>
+                                        {% for s in approved_staff %}
+                                        <option value="{{ s.id }}" {% if trek.assigned_staff_id == s.id %}selected{% endif %}>{{ s.name }} ({{ s.email }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="btn btn-success">Assign</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted">No treks found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

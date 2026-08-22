@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Manage Staff{% endblock %}
+{% block content %}
+<h3 class="mb-3">Manage Trek Staff</h3>
+<div class="table-responsive">
+<table class="table table-striped bg-white align-middle">
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for s in staff %}
+        <tr>
+            <td>{{ s.id }}</td>
+            <td>{{ s.name }}</td>
+            <td>{{ s.email }}</td>
+            <td>{{ s.phone or '—' }}</td>
+            <td>
+                {% if s.status == 'pending' %}<span class="badge bg-warning text-dark">Pending</span>
+                {% elif s.status == 'approved' %}<span class="badge bg-success">Approved</span>
+                {% else %}<span class="badge bg-danger">Blacklisted</span>{% endif %}
+            </td>
+            <td>
+                {% if s.status == 'pending' %}
+                <form method="post" action="{{ url_for('admin.approve_staff', staff_id=s.id) }}" class="d-inline">
+                    <button class="btn btn-sm btn-success">Approve</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.blacklist_staff', staff_id=s.id) }}" class="d-inline">
+                    <button class="btn btn-sm btn-outline-danger">Reject</button>
+                </form>
+                {% elif s.status == 'approved' %}
+                <form method="post" action="{{ url_for('admin.blacklist_staff', staff_id=s.id) }}" class="d-inline">
+                    <button class="btn btn-sm btn-outline-danger">Blacklist</button>
+                </form>
+                {% else %}
+                <form method="post" action="{{ url_for('admin.reinstate_staff', staff_id=s.id) }}" class="d-inline">
+                    <button class="btn btn-sm btn-outline-success">Reinstate</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted">No staff registered yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users{% endblock %}
+{% block content %}
+<h3 class="mb-3">Manage Users (Trekkers)</h3>
+
+<form class="row g-2 mb-3" method="get">
+    <div class="col-md-6">
+        <input type="text" class="form-control" name="q" placeholder="Search by name or email" value="{{ request.args.get('q','') }}">
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-outline-success" type="submit">Search</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped bg-white align-middle">
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Bookings</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.id }}</td>
+            <td>{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.phone or '—' }}</td>
+            <td>
+                {% if u.status == 'active' %}<span class="badge bg-success">Active</span>
+                {% else %}<span class="badge bg-danger">Blacklisted</span>{% endif %}
+            </td>
+            <td>{{ u.bookings|length }}</td>
+            <td>
+                {% if u.status == 'active' %}
+                <form method="post" action="{{ url_for('admin.blacklist_user', user_id=u.id) }}" class="d-inline">
+                    <button class="btn btn-sm btn-outline-danger">Blacklist</button>
+                </form>
+                {% else %}
+                <form method="post" action="{{ url_for('admin.reinstate_user', user_id=u.id) }}" class="d-inline">
+                    <button class="btn btn-sm btn-outline-success">Reinstate</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted">No users registered yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

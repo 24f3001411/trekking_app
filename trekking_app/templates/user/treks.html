@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Browse Treks{% endblock %}
+{% block content %}
+<h3 class="mb-3">Browse Treks</h3>
+
+<form class="row g-2 mb-4" method="get">
+    <div class="col-md-4">
+        <input type="text" class="form-control" name="q" placeholder="Search by name" value="{{ q }}">
+    </div>
+    <div class="col-md-3">
+        <input type="text" class="form-control" name="location" placeholder="Location" value="{{ location }}">
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" name="difficulty">
+            <option value="">All Difficulties</option>
+            <option value="Easy" {% if difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+            <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+            <option value="Hard" {% if difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-success w-100" type="submit">Filter</button>
+    </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for trek in treks %}
+    <div class="col">
+        <div class="card trek-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ trek.name }}</h5>
+                <p class="card-text text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ trek.location }}</p>
+                <p class="card-text mb-1"><i class="bi bi-signpost"></i> {{ trek.difficulty }} &middot; {{ trek.duration }} days</p>
+                <p class="card-text mb-1"><i class="bi bi-people"></i> {{ trek.available_slots }}/{{ trek.total_slots }} slots left</p>
+                <p class="card-text"><small class="text-muted">{{ trek.start_date }} &rarr; {{ trek.end_date }}</small></p>
+                {% if trek.description %}<p class="card-text small">{{ trek.description }}</p>{% endif %}
+            </div>
+            <div class="card-footer bg-white border-0">
+                {% if trek.id in booked_ids %}
+                    <button class="btn btn-sm btn-secondary w-100" disabled>Already Booked</button>
+                {% elif trek.available_slots <= 0 %}
+                    <button class="btn btn-sm btn-secondary w-100" disabled>Fully Booked</button>
+                {% else %}
+                    <form method="post" action="{{ url_for('user.book_trek', trek_id=trek.id) }}">
+                        <button type="submit" class="btn btn-sm btn-success w-100">Book Trek</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">No treks match your search.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Home - TrekManage{% endblock %}
+{% block content %}
+
+<div class="p-5 mb-4 bg-success bg-gradient text-white rounded-3">
+    <h1 class="display-6 fw-bold"><i class="bi bi-mountain"></i> Discover Your Next Trek</h1>
+    <p class="fs-5">Browse open treks below. Log in or register to book your adventure.</p>
+</div>
+
+<form class="row g-2 mb-4" method="get">
+    <div class="col-md-5">
+        <input type="text" class="form-control" name="q" placeholder="Search by name or location" value="{{ q }}">
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" name="difficulty">
+            <option value="">All Difficulties</option>
+            <option value="Easy" {% if difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+            <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+            <option value="Hard" {% if difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-success w-100" type="submit"><i class="bi bi-search"></i> Search</button>
+    </div>
+</form>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for trek in treks %}
+    <div class="col">
+        <div class="card trek-card h-100">
+            <div class="card-body">
+                <span class="badge bg-success badge-status mb-2">{{ trek.status }}</span>
+                <h5 class="card-title">{{ trek.name }}</h5>
+                <p class="card-text text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ trek.location }}</p>
+                <p class="card-text mb-1"><i class="bi bi-signpost"></i> {{ trek.difficulty }} &middot; {{ trek.duration }} days</p>
+                <p class="card-text mb-1"><i class="bi bi-people"></i> {{ trek.available_slots }} / {{ trek.total_slots }} slots left</p>
+                <p class="card-text"><small class="text-muted">{{ trek.start_date }} &rarr; {{ trek.end_date }}</small></p>
+            </div>
+            <div class="card-footer bg-white border-0">
+                {% if current_user.is_authenticated and current_user.role == 'trekker' %}
+                    <a href="{{ url_for('user.browse_treks') }}" class="btn btn-sm btn-outline-success w-100">Book Now</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-success w-100">Login to Book</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">No open treks available right now. Check back soon!</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

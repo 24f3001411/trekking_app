@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-4">My Assigned Treks</h3>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for trek in treks %}
+    <div class="col">
+        <div class="card trek-card h-100">
+            <div class="card-body">
+                <span class="badge bg-secondary badge-status mb-2">{{ trek.status }}</span>
+                <h5 class="card-title">{{ trek.name }}</h5>
+                <p class="card-text text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ trek.location }}</p>
+                <p class="card-text mb-1"><i class="bi bi-people"></i>
+                    {{ trek.bookings|selectattr('status', 'ne', 'Cancelled')|list|length }} registered users
+                </p>
+                <p class="card-text mb-1"><i class="bi bi-signpost"></i> {{ trek.available_slots }}/{{ trek.total_slots }} slots left</p>
+                <p class="card-text"><small class="text-muted">{{ trek.start_date }} &rarr; {{ trek.end_date }}</small></p>
+            </div>
+            <div class="card-footer bg-white border-0">
+                <a href="{{ url_for('staff.trek_detail', trek_id=trek.id) }}" class="btn btn-sm btn-outline-success w-100">Manage Trek</a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-muted">No treks assigned to you yet. Please wait for the admin to assign one.</p>
+    {% endfor %}
+</div>
+{% endblock %}

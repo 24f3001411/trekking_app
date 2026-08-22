@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h3 class="mb-4">Admin Dashboard</h3>
+
+{% if pending_staff > 0 %}
+<div class="alert alert-warning">
+    <i class="bi bi-exclamation-triangle"></i>
+    You have <b>{{ pending_staff }}</b> staff registration(s) awaiting approval.
+    <a href="{{ url_for('admin.staff_list') }}">Review now</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-success p-3">
+            <h6>Total Treks</h6>
+            <h2>{{ total_treks }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-primary p-3">
+            <h6>Total Users</h6>
+            <h2>{{ total_users }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-info p-3">
+            <h6>Total Staff</h6>
+            <h2>{{ total_staff }}</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-warning p-3">
+            <h6>Total Bookings</h6>
+            <h2>{{ total_bookings }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <a href="{{ url_for('admin.new_trek') }}" class="btn btn-outline-success w-100 py-3"><i class="bi bi-plus-circle"></i> Add New Trek</a>
+    </div>
+    <div class="col-md-4">
+        <a href="{{ url_for('admin.staff_list') }}" class="btn btn-outline-primary w-100 py-3"><i class="bi bi-person-check"></i> Manage Staff</a>
+    </div>
+    <div class="col-md-4">
+        <a href="{{ url_for('admin.users_list') }}" class="btn btn-outline-dark w-100 py-3"><i class="bi bi-people"></i> Manage Users</a>
+    </div>
+</div>
+
+{% endblock %}

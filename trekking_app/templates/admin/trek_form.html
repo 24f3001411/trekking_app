@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit Trek' if trek else 'New Trek' }}{% endblock %}
+{% block content %}
+<h3 class="mb-3">{{ 'Edit Trek' if trek else 'Add New Trek' }}</h3>
+<div class="card shadow-sm">
+<div class="card-body">
+<form method="post">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Trek Name</label>
+            <input type="text" name="name" class="form-control" value="{{ trek.name if trek else '' }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Location</label>
+            <input type="text" name="location" class="form-control" value="{{ trek.location if trek else '' }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Difficulty</label>
+            <select name="difficulty" class="form-select">
+                {% for level in ['Easy', 'Moderate', 'Hard'] %}
+                <option value="{{ level }}" {% if trek and trek.difficulty == level %}selected{% endif %}>{{ level }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Duration (days)</label>
+            <input type="number" min="1" name="duration" class="form-control" value="{{ trek.duration if trek else '' }}" required>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Total Slots</label>
+            <input type="number" min="1" name="total_slots" class="form-control" value="{{ trek.total_slots if trek else '' }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="start_date" class="form-control" value="{{ trek.start_date if trek else '' }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">End Date</label>
+            <input type="date" name="end_date" class="form-control" value="{{ trek.end_date if trek else '' }}" required>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="3">{{ trek.description if trek else '' }}</textarea>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-success mt-3">{{ 'Save Changes' if trek else 'Create Trek' }}</button>
+    <a href="{{ url_for('admin.treks') }}" class="btn btn-outline-secondary mt-3">Cancel</a>
+</form>
+</div>
+</div>
+{% endblock %}
